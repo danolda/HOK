@@ -6,7 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HoK Asistan" />
-  <meta name="theme-color" content="#0b0f19" />
+  <meta name="theme-color" content="#090c14" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22HoK%20Asistan%22%2C%22short_name%22%3A%22HoK%20Asistan%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%23090c14%22%2C%22theme_color%22%3A%22%23090c14%22%7D" />
   <title>HoK Draft &amp; Build Asistanı</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0f19'/%3E%3Cpath d='M64 16l40 20v26c0 27-17.5 46.5-40 50-22.5-3.5-40-23-40-50V36l40-20z' fill='%23131a2a' stroke='%23d4af37' stroke-width='6'/%3E%3Cpath d='M64 36l8 22 18 6-18 6-8 22-8-22-18-6 18-6 8-22z' fill='%23f5c542'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230b0f19'/%3E%3Cpath d='M90 22l56 28v37c0 38-24.5 65-56 70-31.5-5-56-32-56-70V50l56-28z' fill='%23131a2a' stroke='%23d4af37' stroke-width='8'/%3E%3Cpath d='M90 50l11 31 26 9-26 9-11 31-11-31-26-9 26-9 11-31z' fill='%23f5c542'/%3E%3C/svg%3E" />
@@ -44,15 +45,79 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #0b0f19;
+      background-color: #090c14;
       color: #f1f5f9;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: none;
-      overflow-x: hidden;
+      overflow: hidden;
       width: 100%;
+      height: 100%;
+    }
+
+    /* =========================================================================
+       FORCED LANDSCAPE ENGINE (#app-stage)
+       ========================================================================= */
+    #app-stage {
+      background-color: #090c14;
+      background-image:
+        radial-gradient(ellipse 80% 35% at 50% -10%, rgba(245, 197, 66, 0.11), transparent),
+        radial-gradient(ellipse 60% 30% at 95% 5%, rgba(56, 189, 248, 0.08), transparent);
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Doğal yatay veya zorunlu yatay (döndürülmüş) modlar */
+    #app-stage.layout-landscape {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #app-stage.layout-landscape.rot-cw {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100dvh;
+      height: 100dvw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+      padding-left: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-bottom, 0px);
+    }
+    #app-stage.layout-landscape.rot-ccw {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100dvh;
+      height: 100dvw;
+      transform: translate(-50%, -50%) rotate(-90deg);
+      transform-origin: center center;
+      padding-right: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-bottom, 0px);
+    }
+    #app-stage.layout-landscape:not(.rot-cw):not(.rot-ccw) {
+      width: 100%;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: max(env(safe-area-inset-right, 0px), 8px);
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 4px);
+      padding-left: max(env(safe-area-inset-left, 0px), 8px);
+    }
+
+    /* Dikey (Portrait) mod */
+    #app-stage.layout-portrait {
+      width: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+      padding-left: env(safe-area-inset-left, 0px);
     }
     body {
       background-image:
@@ -152,8 +217,8 @@
     .app-shell {
       display: flex;
       flex-direction: column;
-      min-height: 100dvh;
       width: 100%;
+      min-height: 100%;
     }
     .app-main {
       width: 100%;
@@ -176,73 +241,63 @@
     .portrait-only { display: flex; }
 
     /* =========================================================================
-       LANDSCAPE (YATAY) 2-COLUMN SPLIT-PANE MODE (iPhone 15 Pro Max & Desktop)
+       2-SÜTUNLU YATAY DÜZEN (.layout-landscape)
        ========================================================================= */
-    @media (orientation: landscape) and (min-width: 600px) {
-      html, body {
-        height: 100dvh;
-        overflow: hidden;
-      }
-      body {
-        padding-top: env(safe-area-inset-top);
-        padding-right: max(env(safe-area-inset-right), 8px);
-        padding-bottom: max(env(safe-area-inset-bottom), 6px);
-        padding-left: max(env(safe-area-inset-left), 8px);
-      }
-      .app-shell {
-        height: 100%;
-        min-height: 0;
-        overflow: hidden;
-      }
-      .portrait-only { display: none !important; }
-      .landscape-only { display: flex !important; }
+    #app-stage.layout-landscape .app-shell {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #app-stage.layout-landscape .portrait-only { display: none !important; }
+    #app-stage.layout-landscape .landscape-only { display: flex !important; }
 
-      .app-header {
-        height: 46px;
-        flex-shrink: 0;
-      }
-      .app-main {
-        flex: 1;
-        min-height: 0;
-        max-width: 100%;
-        padding: 8px 6px 4px;
-        display: grid;
-        grid-template-columns: 45% 55%;
-        gap: 10px;
-        overflow: hidden;
-      }
-      .left-pane, .right-pane {
-        height: 100%;
-        min-height: 0;
-        overflow-y: auto;
-        padding-right: 4px;
-      }
-      .enemy-picker-always-open {
-        display: block !important;
-      }
-      .enemy-grid-box {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        max-height: none;
-        overflow-y: visible;
-      }
+    #app-stage.layout-landscape .app-header {
+      height: 42px;
+      flex-shrink: 0;
+    }
+    #app-stage.layout-landscape .app-main {
+      flex: 1;
+      min-height: 0;
+      max-width: 100%;
+      padding: 6px 6px 4px;
+      display: grid;
+      grid-template-columns: 44% 56%;
+      gap: 8px;
+      overflow: hidden;
+    }
+    #app-stage.layout-landscape .left-pane,
+    #app-stage.layout-landscape .right-pane {
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 4px;
+    }
+    #app-stage.layout-landscape .enemy-picker-always-open {
+      display: block !important;
+    }
+    #app-stage.layout-landscape .enemy-grid-box {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      max-height: none;
+      overflow-y: visible;
+    }
 
-      /* Compact landscape image boxes */
-      .avatar-rec {
-        width: 44px; min-width: 44px; max-width: 44px;
-        height: 44px; min-height: 44px; max-height: 44px;
-      }
-      .avatar-grid {
-        width: 38px; min-width: 38px; max-width: 38px;
-        height: 38px; min-height: 38px; max-height: 38px;
-      }
-      .avatar-slot {
-        width: 30px; min-width: 30px; max-width: 30px;
-        height: 30px; min-height: 30px; max-height: 30px;
-      }
-      .item-icon {
-        width: 38px; min-width: 38px; max-width: 38px;
-        height: 38px; min-height: 38px; max-height: 38px;
-      }
+    /* Compact landscape image boxes */
+    #app-stage.layout-landscape .avatar-rec {
+      width: 44px; min-width: 44px; max-width: 44px;
+      height: 44px; min-height: 44px; max-height: 44px;
+    }
+    #app-stage.layout-landscape .avatar-grid {
+      width: 44px; min-width: 44px; max-width: 44px;
+      height: 44px; min-height: 44px; max-height: 44px;
+    }
+    #app-stage.layout-landscape .avatar-slot {
+      width: 30px; min-width: 30px; max-width: 30px;
+      height: 30px; min-height: 30px; max-height: 30px;
+    }
+    #app-stage.layout-landscape .item-icon {
+      width: 44px; min-width: 44px; max-width: 44px;
+      height: 44px; min-height: 44px; max-height: 44px;
     }
 
     @keyframes slideUp {
@@ -253,17 +308,18 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400/30 selection:text-amber-200">
+  <div id="app-stage" class="layout-landscape">
   <div class="app-shell">
 
     <!-- =====================================================================
-         1. ÜST BAR (PORTRAIT: COMPACT STACKED | LANDSCAPE: SINGLE 46px BAR)
+         1. ÜST BAR (PORTRAIT: COMPACT STACKED | LANDSCAPE: SINGLE 42px BAR)
          ===================================================================== -->
     <header class="app-header sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-hokGold/20 px-2.5 sm:px-3">
       <!-- LANDSCAPE SINGLE-ROW HEADER -->
-      <div class="landscape-only items-center justify-between gap-2 h-full w-full">
+      <div class="landscape-only items-center justify-between gap-1.5 h-full w-full">
         <div class="flex items-center gap-1.5 shrink-0">
-          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-300 via-hokGold to-amber-600 flex items-center justify-center shrink-0">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0b0f19" stroke-width="2.8">
+          <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-300 via-hokGold to-amber-600 flex items-center justify-center shrink-0">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0b0f19" stroke-width="2.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/>
             </svg>
           </div>
@@ -275,17 +331,19 @@
 
         <!-- Mode Tabs (Landscape) -->
         <div class="flex items-center gap-1 bg-card p-0.5 rounded-lg border border-slate-800 shrink-0">
-          <button type="button" data-tab="pick" class="tab-switch-btn px-2.5 py-1 rounded-md text-[11px] font-black transition-all">🎯 Pick</button>
-          <button type="button" data-tab="build" class="tab-switch-btn px-2.5 py-1 rounded-md text-[11px] font-black transition-all">🛡️ Build</button>
+          <button type="button" data-tab="pick" class="tab-switch-btn px-2 py-1 rounded-md text-[11px] font-black transition-all">🎯 Pick</button>
+          <button type="button" data-tab="build" class="tab-switch-btn px-2 py-1 rounded-md text-[11px] font-black transition-all">🛡️ Build</button>
         </div>
 
-        <!-- My Hero Compact Chip + Reset (Landscape) -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="landMyHeroBtn" type="button" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cardElev border border-hokGold/40 hover:border-hokGold active:scale-95 transition-all">
+        <!-- My Hero Compact Chip + Orientation Controls + Reset (Landscape) -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="landMyHeroBtn" type="button" class="flex items-center gap-1 px-1.5 py-1 rounded-lg bg-cardElev border border-hokGold/40 hover:border-hokGold active:scale-95 transition-all">
             <div id="landMyHeroAvatar" class="avatar-header-chip border border-hokGold/60"></div>
-            <span id="landMyHeroName" class="text-[11px] font-extrabold text-white max-w-[74px] truncate">Gao</span>
+            <span id="landMyHeroName" class="text-[10px] font-extrabold text-white max-w-[64px] truncate">Gao</span>
           </button>
-          <button type="button" class="reset-all-btn px-2 py-1.5 rounded-lg bg-cardElev hover:bg-red-500/20 border border-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">Sıfırla</button>
+          <button type="button" title="Yatay yönü 180° çevir" class="flip-orient-btn w-7 h-7 rounded-lg bg-cardElev border border-slate-700 text-xs flex items-center justify-center active:scale-95">🔄</button>
+          <button type="button" title="Yatay Kilidi Aç/Kapat" class="toggle-orient-btn w-7 h-7 rounded-lg border text-xs flex items-center justify-center active:scale-95">📱</button>
+          <button type="button" class="reset-all-btn px-2 py-1 rounded-lg bg-cardElev hover:bg-red-500/20 border border-slate-700 text-[10px] font-bold text-slate-200 active:scale-95">Sıfırla</button>
         </div>
       </div>
 
@@ -302,15 +360,16 @@
               <h1 class="text-sm font-black tracking-tight text-white leading-none truncate">
                 HoK <span class="text-hokGold">Draft &amp; Build</span>
               </h1>
-              <p class="text-[10px] text-slate-400 mt-0.5 truncate">120 Kahraman • Yatay &amp; Dikey Uyumlu</p>
+              <p class="text-[10px] text-slate-400 mt-0.5 truncate">120 Kahraman • Yatay Kilit Hazır</p>
             </div>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="portMyHeroBtn" type="button" class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-cardElev border border-hokGold/40 active:scale-95">
               <div id="portMyHeroAvatar" class="avatar-header-chip border border-hokGold/60"></div>
-              <span id="portMyHeroName" class="text-[11px] font-extrabold text-white max-w-[68px] truncate">Gao</span>
+              <span id="portMyHeroName" class="text-[11px] font-extrabold text-white max-w-[60px] truncate">Gao</span>
             </button>
+            <button type="button" title="Yatay Kilidi Aç/Kapat" class="toggle-orient-btn w-8 h-8 rounded-xl border text-xs flex items-center justify-center active:scale-95">📱</button>
             <button type="button" class="reset-all-btn px-2.5 py-1.5 rounded-xl bg-cardElev hover:bg-red-500/20 border border-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">Sıfırla</button>
           </div>
         </div>
@@ -500,9 +559,9 @@
   </div>
 
   <!-- MODAL: SENİN KAHRAMANINI SEÇ (120 KAHRAMAN) -->
-  <div id="myHeroModal" class="fixed inset-0 z-50 hidden">
+  <div id="myHeroModal" class="absolute inset-0 z-50 hidden">
     <div id="myHeroModalBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-    <div class="absolute inset-x-0 bottom-0 top-8 sm:top-10 sm:max-w-2xl sm:mx-auto bg-card border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden animate-slide-up">
+    <div class="absolute inset-x-0 bottom-0 top-6 sm:top-8 sm:max-w-2xl sm:mx-auto bg-card border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden animate-slide-up">
       <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <div>
           <h2 class="text-sm font-black text-white">Kahramanını Seç (120)</h2>
@@ -522,7 +581,8 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-obsidian border border-hokGold/60 text-xs font-bold text-amber-200 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <div id="toast" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-obsidian border border-hokGold/60 text-xs font-bold text-amber-200 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+  </div><!-- /#app-stage -->
 
   <script>
     // =========================================================================
@@ -873,14 +933,99 @@
     // =========================================================================
     // 6. STATE & LOCALSTORAGE
     // =========================================================================
-    const LS_LANE = 'hok_v3_lane';
-    const LS_FAV  = 'hok_v3_favs';
-    const LS_HERO = 'hok_v3_hero';
+    const LS_LANE   = 'hok_v3_lane';
+    const LS_FAV    = 'hok_v3_favs';
+    const LS_HERO   = 'hok_v3_hero';
+    const LS_ORIENT = 'hok_orient';
     const LANES = ['Clash', 'Jungle', 'Mid', 'Farm', 'Roam'];
     const DEFAULT_FAVS = ['Gao', 'Sima Yi', 'Butterfly', 'Daji'];
 
     function loadStr(k, fb, valid) {
       try { const v = localStorage.getItem(k); return v && (!valid || valid(v)) ? v : fb; } catch { return fb; }
+    }
+    function loadFavs() {
+      try {
+        const raw = localStorage.getItem(LS_FAV);
+        if (!raw) return [...DEFAULT_FAVS];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(n => HERO_MAP[n]) : [...DEFAULT_FAVS];
+      } catch { return [...DEFAULT_FAVS]; }
+    }
+
+    const state = {
+      lane: loadStr(LS_LANE, 'Mid', v => LANES.includes(v)),
+      myHero: loadStr(LS_HERO, 'Gao', v => !!HERO_MAP[v]),
+      orientMode: loadStr(LS_ORIENT, 'land-cw', v => ['land-cw', 'land-ccw', 'portrait'].includes(v)),
+      favorites: loadFavs(),
+      selectedEnemies: [],
+      activeTab: 'pick',
+      pickerOpen: true,
+      teamHasAntiHeal: false,
+      altOpen: false,
+      enemySearch: '',
+      enemyRole: '🔥 Meta',
+      modalSearch: '',
+      modalRole: 'Tümü',
+      turboMatches: []
+    };
+
+    function persist() {
+      try {
+        localStorage.setItem(LS_LANE, state.lane);
+        localStorage.setItem(LS_FAV, JSON.stringify(state.favorites));
+        localStorage.setItem(LS_HERO, state.myHero);
+        localStorage.setItem(LS_ORIENT, state.orientMode);
+      } catch {}
+    }
+
+    // =========================================================================
+    // 6B. OTOMATİK YATAY KİLİT MOTORU (FORCED LANDSCAPE ENGINE)
+    // =========================================================================
+    function applyOrientation() {
+      const stage = document.getElementById('app-stage');
+      if (!stage) return;
+      const isNaturallyLandscape = window.innerWidth > window.innerHeight;
+      stage.classList.remove('layout-landscape', 'layout-portrait', 'rot-cw', 'rot-ccw');
+
+      if (isNaturallyLandscape) {
+        // Ekran zaten yatay (Desktop veya yön kilidi kapalı yatay iPhone) -> çift dönme yok
+        stage.classList.add('layout-landscape');
+      } else if (state.orientMode === 'land-cw') {
+        stage.classList.add('layout-landscape', 'rot-cw');
+      } else if (state.orientMode === 'land-ccw') {
+        stage.classList.add('layout-landscape', 'rot-ccw');
+      } else {
+        stage.classList.add('layout-portrait');
+      }
+
+      const lockActive = state.orientMode !== 'portrait';
+      document.querySelectorAll('.toggle-orient-btn').forEach(btn => {
+        if (lockActive) {
+          btn.classList.add('bg-amber-500/20', 'border-hokGold', 'text-hokGold');
+          btn.classList.remove('bg-cardElev', 'border-slate-700', 'text-slate-400');
+        } else {
+          btn.classList.remove('bg-amber-500/20', 'border-hokGold', 'text-hokGold');
+          btn.classList.add('bg-cardElev', 'border-slate-700', 'text-slate-400');
+        }
+      });
+    }
+
+    // İlk kullanıcı dokunuşunda destekleyen tarayıcılar için sessizce yatay kilit iste
+    let _orientLockTried = false;
+    function tryNativeLandscapeLock() {
+      if (_orientLockTried) return;
+      _orientLockTried = true;
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch {}
+    }
+    window.addEventListener('pointerdown', tryNativeLandscapeLock, { once: true, passive: true });
+    window.addEventListener('resize', applyOrientation);
+    window.addEventListener('orientationchange', applyOrientation);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', applyOrientation);
     }
     function loadFavs() {
       try {
@@ -1725,44 +1870,21 @@
       btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; renderTabs(); });
     });
 
-    document.getElementById('openMyHeroModalBtn').addEventListener('click', openMyHeroModal);
-    document.getElementById('landMyHeroBtn').addEventListener('click', openMyHeroModal);
-    document.getElementById('portMyHeroBtn').addEventListener('click', openMyHeroModal);
-    document.getElementById('closeMyHeroModalBtn').addEventListener('click', closeMyHeroModal);
-    document.getElementById('myHeroModalBackdrop').addEventListener('click', closeMyHeroModal);
-
-    document.getElementById('toggleCurrentFavBtn').addEventListener('click', () => {
-      toggleFavorite(state.myHero);
-      renderBuildView();
-      renderCounterPickView();
-      showToast(state.favorites.includes(state.myHero) ? `${state.myHero} favorilere eklendi.` : `${state.myHero} favorilerden çıkarıldı.`);
-    });
-
-    document.getElementById('teamAntiHealToggle').addEventListener('change', (e) => {
-      state.teamHasAntiHeal = e.target.checked;
-      renderBuildView();
-    });
-
-    document.getElementById('toggleAltBtn').addEventListener('click', () => {
-      state.altOpen = !state.altOpen;
-      document.getElementById('altItemsPanel').classList.toggle('hidden', !state.altOpen);
-      document.getElementById('toggleAltArrow').textContent = state.altOpen ? 'Gizle ▴' : 'Göster ▾';
-    });
-
-    document.querySelectorAll('.reset-all-btn').forEach(btn => {
+    document.querySelectorAll('.flip-orient-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.selectedEnemies = [];
-        state.enemySearch = '';
-        state.enemyRole = '🔥 Meta';
-        state.teamHasAntiHeal = false;
-        state.pickerOpen = true;
-        document.getElementById('enemySearchInput').value = '';
-        document.getElementById('enemySearchClear').classList.add('hidden');
-        document.getElementById('teamAntiHealToggle').checked = false;
-        syncPickerVisibility();
-        initEnemyRoleTabs();
-        renderAll();
-        showToast('Draft sıfırlandı.');
+        state.orientMode = state.orientMode === 'land-ccw' ? 'land-cw' : 'land-ccw';
+        persist();
+        applyOrientation();
+        showToast(state.orientMode === 'land-cw' ? 'Yön çevrildi: Dynamic Island Solda' : 'Yön çevrildi: Dynamic Island Sağda');
+      });
+    });
+
+    document.querySelectorAll('.toggle-orient-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.orientMode = state.orientMode === 'portrait' ? 'land-cw' : 'portrait';
+        persist();
+        applyOrientation();
+        showToast(state.orientMode === 'portrait' ? 'Dikey Mod Açıldı' : 'Otomatik Yatay Kilit Açıldı');
       });
     });
 
@@ -1802,6 +1924,7 @@
 
     initEnemyRoleTabs();
     syncPickerVisibility();
+    applyOrientation();
     renderAll();
   </script>
 </body>
