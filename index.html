@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HoK Counter-Build & Arkana Asistanı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070B14',
+            panel: '#0F172A',
+            panelLight: '#162032',
+            gold: '#F59E0B',
+            goldLight: '#FBBF24',
+            cyanAccent: '#06B6D4',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070B14;
+      color: #F1F5F9;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    /* İnce özel kaydırma çubuğu */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .gold-glow {
+      box-shadow: 0 0 20px -4px rgba(245, 158, 11, 0.45);
+    }
+    .cyan-glow {
+      box-shadow: 0 0 18px -4px rgba(6, 182, 212, 0.35);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeSlide 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200 pb-20 lg:pb-10">
+
+  <!-- ÜST BAR (STICKY) -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-obsidian/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">
+            HoK <span class="text-amber-400">Counter-Build</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Anlık Eşya, Arkana &amp; Taktik Asistanı</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div id="enemyCounterBadge" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span>Rakip: <strong id="enemyCountText" class="text-white">0/5</strong></span>
+        </div>
+        <button id="resetBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-600/20 hover:border-rose-500/50 hover:text-rose-300 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition-all active:scale-95 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Yeni Maç</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANA İÇERİK -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+      <!-- SOL SÜTUN: KAHRAMANIM + TEHDİTLER + RAKİP SEÇİCİ -->
+      <section class="lg:col-span-5 space-y-5">
+
+        <!-- 1. KAHRAMANIMI SEÇ -->
+        <div class="bg-panel/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-amber-400"></span>
+              1. Kahramanını Seç
+            </h2>
+            <span class="text-[11px] text-slate-400">Tek tıkla değiştir</span>
+          </div>
+          <div id="myHeroGrid" class="grid grid-cols-2 gap-2.5">
+            <!-- JS ile doldurulur -->
+          </div>
+        </div>
+
+        <!-- 2. HIZLI TEHDİT ETİKETLERİ -->
+        <div class="bg-panel/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-cyan-400"></span>
+              2. Hızlı Tehdit Etiketleri
+            </h2>
+            <button id="clearThreatsBtn" type="button" class="text-[11px] text-slate-400 hover:text-amber-400 transition-colors">
+              Etiketleri Temizle
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">
+            Rakip seçtikçe otomatik açılır; istersen kahraman aramadan doğrudan dokunup aç/kapat.
+          </p>
+          <div id="threatPills" class="flex flex-wrap gap-2">
+            <!-- JS ile doldurulur -->
+          </div>
+        </div>
+
+        <!-- 3. RAKİP KAHRAMAN SEÇİCİ -->
+        <div class="bg-panel/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-slate-400"></span>
+              3. Rakip Takım (En Fazla 5)
+            </h2>
+            <span id="enemyLimitHint" class="text-[11px] text-cyan-400 font-medium">Seçim serbest</span>
+          </div>
+
+          <!-- Seçili Rakipler Çip Alanı -->
+          <div id="selectedEnemiesBar" class="hidden mb-3 flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <!-- JS ile doldurulur -->
+          </div>
+
+          <!-- Arama Kutusu -->
+          <div class="relative mb-2.5">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+            <input id="enemySearchInput" type="text" placeholder="Rakip kahraman ara (örn. Augran, Cai Yan, Lam)..." class="w-full pl-9 pr-9 py-2.5 rounded-xl bg-slate-900 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 transition-all" />
+            <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Rol Filtreleri -->
+          <div id="roleFilters" class="flex gap-1.5 overflow-x-auto pb-2 mb-2 no-scrollbar">
+            <!-- JS ile doldurulur -->
+          </div>
+
+          <!-- Kahraman Listesi -->
+          <div id="enemyGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
+            <!-- JS ile doldurulur -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ SÜTUN: CANLI BUILD, BÜYÜ, ARKANA VE TAKTİKLER -->
+      <section id="buildSection" class="lg:col-span-7 space-y-5 scroll-mt-20">
+
+        <!-- ÖZET BAŞLIK & SİHİRDAR BÜYÜSÜ -->
+        <div class="bg-gradient-to-br from-panel via-panel to-slate-900 border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-2xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/90">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="activeHeroRoleBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">MID</span>
+                <span id="counterStatusBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300">Standart Meta Build</span>
+              </div>
+              <h2 id="activeHeroTitle" class="text-xl sm:text-2xl font-black text-white mt-1">Gao Eşya Dizilimi</h2>
+            </div>
+
+            <!-- Sihirdar Büyüsü Kutusu -->
+            <div id="spellCard" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700/80 shrink-0">
+              <!-- JS ile doldurulur -->
+            </div>
+          </div>
+
+          <!-- 6 EŞYALI SIRALI BUILD -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Sıralı Eşya Dizilimi (1 → 6)</h3>
+              <span class="text-[11px] text-amber-400/90 font-medium">⚡ Counter değişiklikleri vurgulanır</span>
+            </div>
+            <div id="buildGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- JS ile doldurulur -->
+            </div>
+          </div>
+
+          <!-- GEÇ OYUN NOTU -->
+          <div id="lateGameBox" class="mt-4 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-start gap-3">
+            <!-- JS ile doldurulur -->
+          </div>
+        </div>
+
+        <!-- ARKANA SAYFASI (30/30) -->
+        <div class="bg-panel/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-amber-400"></span>
+              Arkana Sayfası (30/30)
+            </h3>
+            <span id="sharedArcanaBadge" class="hidden px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-[11px] font-medium text-cyan-300">
+              Ortak Büyü Sayfası: Gao • Sima Yi • Daji
+            </span>
+          </div>
+          <div id="arcanaGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <!-- JS ile doldurulur -->
+          </div>
+          <p id="arcanaNote" class="mt-3 text-xs text-slate-400 leading-relaxed"></p>
+        </div>
+
+        <!-- MAÇ İÇİ KISA TAKTİK ÖZETİ -->
+        <div class="bg-panel/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-4 rounded-full bg-cyan-400"></span>
+            Maç İçi Taktik Özeti
+          </h3>
+          <ul id="tacticsList" class="space-y-2.5 text-sm text-slate-200">
+            <!-- JS ile doldurulur -->
+          </ul>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- MOBİL HIZLI BUILD'E GİT BUTONU -->
+  <div class="fixed bottom-4 right-4 z-40 lg:hidden">
+    <button id="scrollToBuildBtn" type="button" class="px-4 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-extrabold text-xs shadow-xl shadow-amber-500/30 flex items-center gap-2 active:scale-95 transition-transform">
+      <span>Build'i Gör</span>
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- TOAST BİLDİRİM (alert() yerine) -->
+  <div id="toast" class="fixed bottom-16 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-500/50 text-xs font-semibold text-amber-200 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Mesaj
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. VERİ TABANI: KAHRAMANLARIM, TEHDİTLER, RAKİPLER VE EŞYALAR
+    // ==========================================
+
+    const MY_HEROES = {
+      gao: {
+        id: 'gao',
+        name: 'Gao',
+        role: 'Mid',
+        subtitle: 'Yakın Mesafe Büyücü',
+        accent: 'from-purple-500 to-amber-500',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+        sharedMagicArcana: true,
+        lateGame: 'Geç oyunda çizme satılıp <strong>Bilgenin Sığınağı → İhtişam</strong> takası yapılabilir; ulti açıkken İhtişam basıp hayatta kal.',
+        baseArcana: {
+          red: { name: '10x Kâbus', stat: 'Büyü Saldırısı + Büyü Delme' },
+          green: { name: '10x Aklın Gözü', stat: 'Saldırı Hızı + Büyü Delme' },
+          blue: { name: '10x Avcı', stat: 'Hareket Hızı + Saldırı Hızı' },
+          note: 'Daha fazla erken can çalma istersen Mavi arkanayı 5x Açgözlülük + 5x Avcı yapabilirsin.'
+        }
+      },
+      simayi: {
+        id: 'simayi',
+        name: 'Sima Yi',
+        role: 'Jungle',
+        subtitle: 'Büyü Suikastçısı',
+        accent: 'from-indigo-500 to-cyan-500',
+        badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+        sharedMagicArcana: true,
+        lateGame: 'Geç oyunda çizme satılıp <strong>İhtişam</strong> (hayatta kalma) veya yüksek normal saldırı DPS için <strong>Altın Kılıç</strong> alınabilir.',
+        baseArcana: {
+          red: { name: '10x Kâbus', stat: 'Büyü Saldırısı + Büyü Delme' },
+          green: { name: '10x Aklın Gözü', stat: 'Saldırı Hızı + Büyü Delme' },
+          blue: { name: '10x Avcı', stat: 'Hareket Hızı + Saldırı Hızı' },
+          note: 'Standart yüksek patlama hasarı sayfasıdır. Karşıda ağır erken baskın varsa Kırmızı 5x Kader + 5x Kâbus yapılabilir.'
+        }
+      },
+      butterfly: {
+        id: 'butterfly',
+        name: 'Butterfly',
+        role: 'Jungle',
+        subtitle: 'Fiziksel Suikastçı / Reset',
+        accent: 'from-rose-500 to-amber-500',
+        badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        sharedMagicArcana: false,
+        lateGame: 'Geç oyunda <strong>Duru Gökyüzü</strong> eşyasını <strong>Gökyüzü Kubbesi</strong>ne yükselt; çizme yerine <strong>Bilgenin Sığınağı</strong> takası yap.',
+        baseArcana: {
+          red: { name: '10x Mutasyon', stat: 'Fiziksel Saldırı + Fiziksel Delme' },
+          green: { name: '10x Kartal Gözü', stat: 'Fiziksel Saldırı + Fiziksel Delme' },
+          blue: { name: '10x Avcı', stat: 'Hareket Hızı + Saldırı Hızı' },
+          note: 'Saldırı hızı yerine daha yüksek düz yetenek hasarı istersen Mavi arkanayı 10x Gizlilik yapabilirsin.'
+        }
+      },
+      daji: {
+        id: 'daji',
+        name: 'Daji',
+        role: 'Mid',
+        subtitle: 'Tek Hedef Patlama Büyücüsü',
+        accent: 'from-pink-500 to-amber-400',
+        badgeColor: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
+        sharedMagicArcana: true,
+        lateGame: 'Geç oyunda çizme satılıp <strong>Bilgenin Sığınağı → İhtişam</strong> takası ile tek yemeden ikinci komboyu çevirebilirsin.',
+        baseArcana: {
+          red: { name: '10x Kâbus', stat: 'Büyü Saldırısı + Büyü Delme' },
+          green: { name: '10x Aklın Gözü', stat: 'Saldırı Hızı + Büyü Delme' },
+          blue: { name: '10x Avcı', stat: 'Hareket Hızı + Saldırı Hızı' },
+          note: 'Mavi 10x Avcı haritada hızlı rotasyon ve çalı pususu kurmak için %10 hareket hızı sağlar.'
+        }
+      }
+    };
+
+    const THREATS = [
+      { id: 'heal', label: 'Ağır İyileştirme', threshold: 1, icon: '🩸', color: 'emerald' },
+      { id: 'tank', label: '2+ Tank / Direnç', threshold: 2, icon: '🛡️', color: 'amber' },
+      { id: 'cc', label: 'Ağır Kitle Kontrol (CC)', threshold: 2, icon: '⛓️', color: 'cyan' },
+      { id: 'magic', label: 'Yüksek Büyü Hasarı', threshold: 2, icon: '🔮', color: 'purple' },
+      { id: 'assassin', label: 'Fiziksel Suikastçı / Dalma', threshold: 2, icon: '🗡️', color: 'rose' },
+      { id: 'range', label: 'Uzun Menzil / Dürtme', threshold: 2, icon: '🏹', color: 'sky' },
+      { id: 'shield', label: 'Yüksek Kalkan', threshold: 2, icon: '💠', color: 'indigo' }
+    ];
+
+    // 52 Popüler Honor of Kings Kahramanı
+    const ENEMIES = [
+      // Savaşçı / Tank
+      { name: 'Augran', role: 'Savaşçı/Tank', tags: ['heal', 'tank'] },
+      { name: 'Dun', role: 'Savaşçı/Tank', tags: ['heal', 'tank', 'cc'] },
+      { name: 'Biron', role: 'Savaşçı/Tank', tags: ['heal', 'shield'] },
+      { name: 'Arthur', role: 'Savaşçı/Tank', tags: ['tank', 'cc'] },
+      { name: 'Lian Po', role: 'Savaşçı/Tank', tags: ['tank', 'cc'] },
+      { name: 'Xiang Yu', role: 'Savaşçı/Tank', tags: ['tank', 'cc'] },
+      { name: 'Bai Qi', role: 'Savaşçı/Tank', tags: ['tank', 'cc', 'heal'] },
+      { name: 'Ata', role: 'Savaşçı/Tank', tags: ['tank', 'heal'] },
+      { name: 'Sun Ce', role: 'Savaşçı/Tank', tags: ['cc', 'assassin'] },
+      { name: 'Mi Yue', role: 'Savaşçı/Tank', tags: ['heal', 'magic'] },
+      { name: 'Yang Jian', role: 'Savaşçı/Tank', tags: ['heal', 'cc'] },
+      { name: 'Musashi', role: 'Savaşçı/Tank', tags: ['assassin', 'shield'] },
+      { name: 'Allain', role: 'Savaşçı/Tank', tags: ['tank', 'heal'] },
+      { name: 'Kaizer', role: 'Savaşçı/Tank', tags: ['tank', 'assassin'] },
+      { name: 'Lu Bu', role: 'Savaşçı/Tank', tags: ['tank', 'shield'] },
+      { name: 'Fuzi', role: 'Savaşçı/Tank', tags: ['tank', 'cc'] },
+
+      // Ormancı
+      { name: 'Lam', role: 'Ormancı', tags: ['assassin', 'heal'] },
+      { name: 'Arke', role: 'Ormancı', tags: ['assassin'] },
+      { name: 'Prince of Lanling', role: 'Ormancı', tags: ['assassin'] },
+      { name: 'Nakoruru', role: 'Ormancı', tags: ['assassin'] },
+      { name: 'Wukong', role: 'Ormancı', tags: ['assassin'] },
+      { name: 'Han Xin', role: 'Ormancı', tags: ['assassin'] },
+      { name: 'Jing', role: 'Ormancı', tags: ['assassin'] },
+      { name: 'Zilong', role: 'Ormancı', tags: ['assassin', 'tank'] },
+      { name: 'Kongming', role: 'Ormancı', tags: ['magic'] },
+      { name: 'Dian Wei', role: 'Ormancı', tags: ['heal', 'tank'] },
+      { name: 'Liu Bei', role: 'Ormancı', tags: ['shield', 'assassin'] },
+      { name: 'Li Bai', role: 'Ormancı', tags: ['assassin'] },
+
+      // Orta
+      { name: 'Angela', role: 'Orta', tags: ['magic', 'shield'] },
+      { name: 'Daji', role: 'Orta', tags: ['magic', 'cc'] },
+      { name: 'Nuwa', role: 'Orta', tags: ['magic', 'range'] },
+      { name: 'Mai Shiranui', role: 'Orta', tags: ['magic', 'cc'] },
+      { name: 'Liang', role: 'Orta', tags: ['cc', 'magic'] },
+      { name: 'Princess Frost', role: 'Orta', tags: ['cc', 'magic'] },
+      { name: 'Lady Zhen', role: 'Orta', tags: ['cc', 'magic'] },
+      { name: 'Gan & Mo', role: 'Orta', tags: ['magic', 'range'] },
+      { name: 'Bian Que', role: 'Orta', tags: ['heal', 'magic'] },
+      { name: 'Heino', role: 'Orta', tags: ['heal', 'magic', 'range'] },
+      { name: 'Milady', role: 'Orta', tags: ['range', 'magic'] },
+      { name: 'Shangguan', role: 'Orta', tags: ['magic', 'assassin'] },
+      { name: 'Xiao Qiao', role: 'Orta', tags: ['magic', 'cc'] },
+
+      // Nişancı
+      { name: 'Garo', role: 'Nişancı', tags: ['range'] },
+      { name: 'Huang Zhong', role: 'Nişancı', tags: ['range'] },
+      { name: 'Hou Yi', role: 'Nişancı', tags: ['range', 'cc'] },
+      { name: 'Luban No.7', role: 'Nişancı', tags: ['range'] },
+      { name: 'Marco Polo', role: 'Nişancı', tags: ['range'] },
+      { name: 'Lady Sun', role: 'Nişancı', tags: ['range'] },
+      { name: 'Shouyue', role: 'Nişancı', tags: ['range'] },
+      { name: 'Alessio', role: 'Nişancı', tags: ['range'] },
+      { name: 'Consort Yu', role: 'Nişancı', tags: ['range', 'assassin'] },
+
+      // Destek
+      { name: 'Cai Yan', role: 'Destek', tags: ['heal', 'cc'] },
+      { name: 'Dolia', role: 'Destek', tags: ['heal', 'cc'] },
+      { name: 'Zhang Fei', role: 'Destek', tags: ['tank', 'shield', 'cc'] },
+      { name: 'Donghuang', role: 'Destek', tags: ['cc', 'tank', 'heal'] },
+      { name: 'Mozi', role: 'Destek', tags: ['cc', 'magic', 'range'] },
+      { name: 'Liu Shan', role: 'Destek', tags: ['tank', 'cc'] },
+      { name: 'Kui', role: 'Destek', tags: ['cc', 'tank'] },
+      { name: 'Yaria', role: 'Destek', tags: ['shield', 'cc'] },
+      { name: 'Sun Bin', role: 'Destek', tags: ['heal', 'magic'] },
+      { name: 'Ming', role: 'Destek', tags: ['heal'] }
+    ];
+
+    const ROLES = ['Tümü', 'Savaşçı/Tank', 'Ormancı', 'Orta', 'Nişancı', 'Destek'];
+
+    // Eşya Meta Bilgileri (Kategori, renk ve kısa varsayılan açıklama)
+    const ITEM_META = {
+      'Direnç Çizmesi': { cat: 'Çizme', color: 'cyan', desc: 'Kitle kontrol süresini azaltır ve büyü direnci verir.' },
+      'Gizem Çizmesi': { cat: 'Çizme', color: 'purple', desc: 'Erken büyü delme ve mana yenilenmesi sağlar.' },
+      'Çeviklik Çizmesi': { cat: 'Çizme', color: 'amber', desc: 'Yüksek hareket hızı ile hızlı rotasyon ve çalı pususu.' },
+      'Doyumsuz Kitap': { cat: 'Çekirdek', color: 'rose', desc: 'Büyü can çalması ile uzun savaşta hayatta tutar.' },
+      'Atılım Cübbesi': { cat: 'Delme', color: 'purple', desc: 'Can + düz büyü delme ile orta oyunda yüksek verim.' },
+      'Alimin Gazabı': { cat: 'Çekirdek', color: 'amber', desc: 'Toplam büyü gücünü yüzdelik olarak patlatır.' },
+      'Hiçlik Asası': { cat: 'Delme', color: 'indigo', desc: '%45 büyü delme ile büyü direnci kasan tankları eritir.' },
+      'İhtişam': { cat: 'Hayatta Kalma', color: 'amber', desc: '1.5 sn dokunulmazlık aktifi ile suikast ve odaklanmayı bozar.' },
+      'Zehirli Asa': { cat: 'Counter', color: 'emerald', desc: 'Rakibin can yenilemesini %35 azaltır (Anti-Heal).' },
+      'Cadı Pelerini': { cat: 'Counter', color: 'purple', desc: 'Büyü kalkanı ve yüksek büyü direnci ile büyücüleri durdurur.' },
+      'Rün Kılıcı': { cat: 'Orman', color: 'cyan', desc: 'Büyü orman eşyası; Avcı Bıçağı sonrası tamamlanır.' },
+      'Büyü Asaları': { cat: 'Çekirdek', color: 'cyan', desc: 'Yetenek sonrası güçlendirilmiş normal saldırı patlaması.' },
+      'Açgözlü Isırık': { cat: 'Orman', color: 'rose', desc: 'Fiziksel saldırı, delme ve bekleme süresi veren orman eşyası.' },
+      'Eziyet Baltası': { cat: 'Çekirdek', color: 'amber', desc: 'Fiziksel delme, can ve bekleme süresi (temel güç artışı).' },
+      'Usta Kılıcı': { cat: 'Çekirdek', color: 'amber', desc: 'Yetenek sonrası normal saldırıyı güçlendirip hareket hızı verir.' },
+      'Duru Gökyüzü': { cat: 'Hayatta Kalma', color: 'cyan', desc: 'İçeri daldığında %35 hasar azaltma aktifi ile hayatta tutar.' },
+      'Vahşet Zırhı': { cat: 'Hayatta Kalma', color: 'slate', desc: 'Fiziksel zırh, can ve hasar aldıkça artan hareket hızı.' },
+      'Ölümcül Kılıç': { cat: 'Counter', color: 'emerald', desc: 'Fiziksel anti-heal; ağır iyileştiren rakipleri keser.' },
+      'Yıldız Kıran': { cat: 'Delme', color: 'amber', desc: '%40 fiziksel delme ile ağır zırhlı tankları deler.' },
+      'Uğursuz Kehanet': { cat: 'Counter', color: 'rose', desc: 'Yüksek zırh + saldıranın saldırı ve hareket hızını düşürür.' },
+      'Yankı Asası': { cat: 'Çekirdek', color: 'purple', desc: 'Yetenek isabetinde alan patlaması ve hareket hızı verir.' },
+      'Bilgelik Kitabı': { cat: 'Çekirdek', color: 'amber', desc: 'Çok yüksek büyü gücü ve ekstra can ile tek atış gücü.' }
+    };
+
+    // ==========================================
+    // 2. UYGULAMA DURUMU (STATE)
+    // ==========================================
+    const state = {
+      myHero: 'gao',
+      selectedEnemies: [], // kahraman isimleri dizisi (max 5)
+      manualThreats: {},   // { threatId: true | false } -> kullanıcı elle müdahale ettiyse
+      searchQuery: '',
+      roleFilter: 'Tümü'
+    };
+
+    // ==========================================
+    // 3. YARDIMCI FONKSİYONLAR & KURAL MOTORU
+    // ==========================================
+
+    function getAutoThreats() {
+      const counts = {};
+      THREATS.forEach(t => counts[t.id] = 0);
+      state.selectedEnemies.forEach(name => {
+        const enemy = ENEMIES.find(e => e.name === name);
+        if (enemy) {
+          enemy.tags.forEach(tag => {
+            if (counts[tag] !== undefined) counts[tag]++;
+          });
+        }
+      });
+      const auto = {};
+      THREATS.forEach(t => {
+        auto[t.id] = counts[t.id] >= t.threshold;
+      });
+      return { auto, counts };
+    }
+
+    function getActiveThreats() {
+      const { auto, counts } = getAutoThreats();
+      const active = {};
+      THREATS.forEach(t => {
+        if (state.manualThreats[t.id] !== undefined) {
+          active[t.id] = state.manualThreats[t.id];
+        } else {
+          active[t.id] = auto[t.id];
+        }
+      });
+      return { active, auto, counts };
+    }
+
+    function makeSlot(name, isCounter = false, customReason = null) {
+      const meta = ITEM_META[name] || { cat: 'Eşya', color: 'slate', desc: '' };
+      return {
+        name,
+        cat: isCounter ? 'Counter' : meta.cat,
+        color: meta.color,
+        desc: customReason || meta.desc,
+        isCounter
+      };
+    }
+
+    // DİNAMİK BUILD KURAL MOTORU
+    function calculateBuild(heroId, t) {
+      let items = [];
+      let spell = { name: '', desc: '', alt: null, isCounter: false };
+      let tactics = [];
+      let arcanaOverride = null;
+
+      if (heroId === 'gao') {
+        // Sihirdar Büyüsü
+        if (t.range) {
+          spell = {
+            name: 'Sıçra',
+            desc: 'Uzun menzilli rakiplere Ulti + Sıçra ile anında yaklaşıp arka safı erit.',
+            isCounter: true
+          };
+        } else {
+          spell = {
+            name: 'Dehşet',
+            desc: '7 sn boyunca +%10 hasar, +%15 direnç ve +%30 büyü can çalması.',
+            isCounter: false
+          };
+        }
+
+        // 1. Çizme
+        const boot = t.cc
+          ? makeSlot('Direnç Çizmesi', true, 'Ağır CC var: Direnç Çizmesi zorunlu, ulti sırasında kilitlenmeni önler.')
+          : makeSlot('Direnç Çizmesi', false, 'Güvenli standart seçim. Karşıda CC azsa Gizem Çizmesi alabilirsin.');
+
+        // 2. Çekirdek
+        const slot2 = makeSlot('Doyumsuz Kitap');
+
+        // 3. Slot
+        const slot3 = t.heal
+          ? makeSlot('Zehirli Asa', true, 'Ağır iyileştirmeyi kesmek için Atılım Cübbesi yerine 3. sıraya alındı.')
+          : makeSlot('Atılım Cübbesi');
+
+        // 4, 5, 6. Slotlar
+        let slot4 = makeSlot('Alimin Gazabı');
+        let slot5 = makeSlot('Hiçlik Asası');
+        let slot6 = makeSlot('İhtişam');
+
+        if (t.tank && t.assassin) {
+          slot4 = makeSlot('Hiçlik Asası', true, '2+ Tank için %45 büyü delme 4. sıraya öne çekildi.');
+          slot5 = makeSlot('İhtişam', true, 'Fiziksel suikastçılara karşı erken dokunulmazlık için 5. sıraya çekildi.');
+          slot6 = makeSlot('Alimin Gazabı', false, 'Geç oyunda hasarı zirveye taşır.');
+        } else if (t.tank) {
+          slot4 = makeSlot('Hiçlik Asası', true, '2+ Tank için %45 büyü delme 4. sıraya öne çekildi.');
+          slot5 = makeSlot('Alimin Gazabı');
+        } else if (t.assassin) {
+          slot4 = makeSlot('İhtişam', true, 'Suikastçı dalışlarında ölmemek için İhtişam 4. sıraya erkene çekildi.');
+          slot5 = makeSlot('Alimin Gazabı');
+          slot6 = makeSlot('Hiçlik Asası');
+        }
+
+        if (t.magic) {
+          if (slot6.name === 'İhtişam') {
+            slot6 = makeSlot('İhtişam', true, 'Yüksek büyü hasarı var: Çok eriyorsan İhtişam yerine/yanına Cadı Pelerini ekle.');
+          } else {
+            slot6 = makeSlot('Cadı Pelerini', true, 'Yüksek büyü patlamasına karşı büyü kalkanı ve direnç için 6. sıraya eklendi.');
+          }
+        }
+
+        items = [boot, slot2, slot3, slot4, slot5, slot6];
+
+        // Taktikler
+        tactics.push('Savaşa girmeden önce havaya veya minyona 2-3 kez vurup güçlendirilmiş pasif vuruşunu hazır tut.');
+        tactics.push('Ultin açıkken <strong>İhtişam</strong> basmak hasar vermeyi kesmez; odaklandığında mutlaka kullan.');
+        if (t.heal) tactics.push('<strong>Zehirli Asa</strong> ile alan hasarın tüm rakip takımın iyileşmesini aynı anda keser.');
+        if (t.range) tactics.push('Uzun menzilli nişancılara yürüyerek yaklaşma; yandan/çalıdan <strong>Ulti + Sıçra</strong> ile üstlerine atla.');
+        if (t.shield) tactics.push('Yüksek kalkanlı rakiplerin kalkanı kırılmadan tüm kaynaklarını harcama; ulti süreni geniş alana yay.');
+
+      } else if (heroId === 'simayi') {
+        spell = { name: 'Çarp', desc: 'Orman temizleme ve ejder/derebeyi hedeflerini çalma büyüsü.', isCounter: false };
+
+        const slot1 = makeSlot('Rün Kılıcı');
+        const slot2 = t.cc
+          ? makeSlot('Direnç Çizmesi', true, 'Ağır CC var: Gizem Çizmesi yerine Direnç Çizmesi ile içeri girdiğinde kilitlenme.')
+          : makeSlot('Gizem Çizmesi');
+        const slot3 = makeSlot('Doyumsuz Kitap');
+        const slot4 = makeSlot('Büyü Asaları');
+
+        let slot5 = makeSlot('Alimin Gazabı');
+        let slot6 = makeSlot('Hiçlik Asası');
+
+        if (t.heal && t.tank) {
+          slot5 = makeSlot('Zehirli Asa', true, 'Ağır iyileştirmeyi kesmek için 5. sıraya alındı.');
+          slot6 = makeSlot('Hiçlik Asası', true, '2+ Tank için %45 büyü delme korundu.');
+        } else if (t.heal) {
+          slot5 = makeSlot('Zehirli Asa', true, 'Ağır iyileştirme var: 5. sıraya Zehirli Asa eklendi.');
+          slot6 = makeSlot('Alimin Gazabı');
+        } else if (t.tank) {
+          slot5 = makeSlot('Hiçlik Asası', true, '2+ Tank için %45 büyü delme 5. sıraya öne çekildi.');
+          slot6 = makeSlot('Alimin Gazabı');
+        } else if (t.assassin || t.magic) {
+          slot6 = makeSlot('İhtişam', true, 'Yüksek patlama/suikast tehdidine karşı 6. sırada hayatta kalma.');
+        } else {
+          slot6 = makeSlot('Hiçlik Asası', false, 'Karşı çok kırılgan ve direnç kasmıyorsa Atılım Cübbesi veya İhtişam alabilirsin.');
+        }
+
+        items = [slot1, slot2, slot3, slot4, slot5, slot6];
+
+        if (t.assassin) {
+          arcanaOverride = {
+            red: { name: '5x Kader + 5x Kâbus', stat: 'Erken Can + Zırh + Büyü Delme' },
+            note: 'Karşıda agresif erken baskın/suikastçı olduğu için Kırmızı arkanada 5x Kader + 5x Kâbus önerildi.'
+          };
+        }
+
+        tactics.push('Ultini mutlaka <strong>çalı içinden</strong> at ki rakip yerdeki uyarı dairesini görmesin.');
+        tactics.push('Takım savaşında rakibin kitle kontrolleri harcanmadan içeri dalma; 2. yetenek susturmasını arka safa sakla.');
+        if (t.cc) tactics.push('<strong>Direnç Çizmesi</strong> alsan bile ağır CC kombosunda tek yiyebilirsin; yandan sız.');
+        if (t.shield) tactics.push('Yüksek kalkanlı hedefler yerine önce kalkansız nişancı/büyücüyü sil.');
+
+      } else if (heroId === 'butterfly') {
+        spell = { name: 'Çarp', desc: 'Orman temizleme ve 4. seviye ilk baskın temposu için zorunlu.', isCounter: false };
+
+        const slot1 = makeSlot('Açgözlü Isırık');
+        const slot2 = t.cc
+          ? makeSlot('Direnç Çizmesi', true, 'Ağır CC var: Reset zincirinin bozulmaması için kesinlikle Direnç Çizmesi.')
+          : makeSlot('Direnç Çizmesi');
+        const slot3 = makeSlot('Eziyet Baltası');
+        const slot4 = makeSlot('Usta Kılıcı');
+        let slot5 = makeSlot('Duru Gökyüzü');
+        let slot6 = makeSlot('Vahşet Zırhı');
+
+        if (t.heal && t.tank) {
+          slot5 = makeSlot('Ölümcül Kılıç', true, 'Ağır iyileştirmeyi kesmek için 5. sıraya eklendi (Duru Gökyüzü için Usta Kılıcı ile takas edilebilir).');
+          slot6 = makeSlot('Yıldız Kıran', true, '2+ Tank için %40 fiziksel delme 6. sıraya eklendi.');
+        } else if (t.heal) {
+          slot5 = makeSlot('Duru Gökyüzü');
+          slot6 = makeSlot('Ölümcül Kılıç', true, 'Ağır iyileştiren rakipleri resetlemeden önce kesmek için 6. sıraya eklendi.');
+        } else if (t.tank) {
+          slot6 = makeSlot('Yıldız Kıran', true, '2+ Tank var: %40 fiziksel delme ile zırhı eritmek için Vahşet Zırhı yerine alındı.');
+        } else if (t.magic) {
+          slot6 = makeSlot('Cadı Pelerini', true, 'Yüksek büyü hasarına karşı Vahşet Zırhı yerine büyü direnci kalkanı.');
+        } else if (t.assassin) {
+          slot6 = makeSlot('Uğursuz Kehanet', true, 'Fiziksel suikastçı/nişancı hasarını kesmek için yüksek zırh.');
+        }
+
+        items = [slot1, slot2, slot3, slot4, slot5, slot6];
+
+        tactics.push('Savaşı ilk başlatan olma; canı %40 altına düşen ilk hedefe atlayıp <strong>reset zincirini</strong> başlat.');
+        tactics.push('İçeri daldığın an <strong>Duru Gökyüzü</strong> aktifine basarak gelen odak hasarını %35 azalt.');
+        if (t.tank) tactics.push('<strong>Yıldız Kıran</strong> tamamlanana kadar tanklara değil, arka saftaki kırılganlara odaklan.');
+        if (t.shield) tactics.push('Kalkanlı hedefler resetini bozabilir; kalkanı bittiğinde veya desteksiz yakaladığında atla.');
+
+      } else if (heroId === 'daji') {
+        if (!t.assassin && !t.cc) {
+          spell = {
+            name: 'Sıçra',
+            desc: 'Pozisyon alma ve kaçış için standart seçim.',
+            alt: 'Sezonluk Alternatif: Karşıda suikastçı/CC az olduğu için <strong>Akış Durumu</strong> ile seri kombo yapabilirsin.',
+            isCounter: false
+          };
+        } else {
+          spell = {
+            name: 'Sıçra',
+            desc: 'Suikastçı veya CC tehdidi var; hayatta kalmak için Sıçra zorunlu.',
+            isCounter: true
+          };
+        }
+
+        const slot1 = t.cc
+          ? makeSlot('Direnç Çizmesi', true, 'Ağır CC var: Çeviklik Çizmesi yerine hayatta kalmak için Direnç Çizmesi.')
+          : makeSlot('Çeviklik Çizmesi');
+
+        const slot2 = t.heal
+          ? makeSlot('Zehirli Asa', true, 'Ağır iyileştirme var: Yankı Asası yerine erken anti-heal için 2. sıraya çekildi.')
+          : makeSlot('Yankı Asası');
+
+        let slot3 = makeSlot('Alimin Gazabı');
+        let slot4 = makeSlot('Hiçlik Asası');
+        let slot5 = makeSlot('Bilgelik Kitabı');
+        let slot6 = makeSlot('İhtişam');
+
+        if (t.tank && t.assassin) {
+          slot3 = makeSlot('Hiçlik Asası', true, '2+ Tank için %45 büyü delme 3. sıraya öne çekildi.');
+          slot4 = makeSlot('İhtişam', true, 'Suikastçı dalışlarında tek yememek için 4. sıraya çekildi.');
+          slot5 = makeSlot('Alimin Gazabı');
+          slot6 = makeSlot('Bilgelik Kitabı');
+        } else if (t.tank) {
+          slot3 = makeSlot('Hiçlik Asası', true, '2+ Tank için %45 büyü delme 3. sıraya öne çekildi.');
+          slot4 = makeSlot('Alimin Gazabı');
+        } else if (t.assassin) {
+          slot4 = makeSlot('İhtişam', true, 'Suikastçıya karşı tek yemeden kombo atmak için 4. sıraya çekildi.');
+          slot5 = makeSlot('Hiçlik Asası');
+          slot6 = makeSlot('Bilgelik Kitabı');
+        }
+
+        items = [slot1, slot2, slot3, slot4, slot5, slot6];
+
+        tactics.push('Minyon dalgasını itip nehir çalılarına pusu kur; tek hedefe <strong>2 → 3 → 1</strong> kombosuyla anında skor çıkar.');
+        tactics.push('Ultin yakındaki hedeflere bölünür; mümkünse rakibi minyonlardan ve takımından ayrı yakala.');
+        if (t.shield) tactics.push('Yüksek kalkanlı hedeflere tek başına kombo harcama; kalkanı kırıldığında bitir.');
+        if (t.assassin) tactics.push('2. yetenek (kalp) sersemletmeni harcama; üzerine atlayan suikastçıyı durdurmak için sakla.');
+      }
+
+      return { items, spell, tactics, arcanaOverride };
+    }
+
+    // ==========================================
+    // 4. ARAYÜZ ÇİZİM (RENDER) FONKSİYONLARI
+    // ==========================================
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function renderMyHeroes() {
+      const grid = document.getElementById('myHeroGrid');
+      grid.innerHTML = Object.values(MY_HEROES).map(h => {
+        const isSelected = state.myHero === h.id;
+        return `
+          <button type="button" data-hero="${h.id}"
+            class="hero-btn text-left p-3 rounded-xl border transition-all active:scale-[0.98] relative overflow-hidden ${
+              isSelected
+                ? 'bg-slate-900 border-amber-400 gold-glow'
+                : 'bg-slate-900/60 border-slate-800 hover:border-slate-600'
+            }">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-extrabold text-sm sm:text-base ${isSelected ? 'text-amber-300' : 'text-white'}">${h.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${h.badgeColor}">${h.role}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">${h.subtitle}</p>
+            ${isSelected ? '<div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-amber-400 to-cyan-400"></div>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.hero-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.myHero = btn.dataset.hero;
+          renderAll();
+        });
+      });
+    }
+
+    function renderThreats() {
+      const container = document.getElementById('threatPills');
+      const { active, auto, counts } = getActiveThreats();
+
+      container.innerHTML = THREATS.map(t => {
+        const isOn = active[t.id];
+        const isManual = state.manualThreats[t.id] !== undefined;
+        const count = counts[t.id];
+        return `
+          <button type="button" data-threat="${t.id}"
+            class="threat-btn px-3 py-2 rounded-xl text-xs font-semibold border transition-all active:scale-95 flex items-center gap-1.5 ${
+              isOn
+                ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm shadow-amber-500/20'
+                : 'bg-slate-900/80 border-slate-700/80 text-slate-400 hover:border-slate-500 hover:text-slate-200'
+            }">
+            <span>${t.icon}</span>
+            <span>${t.label}</span>
+            ${count > 0 ? `<span class="ml-0.5 px-1.5 py-0.2 rounded-md text-[10px] font-bold ${isOn ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${count}</span>` : ''}
+            ${isManual ? `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400" title="Manuel ayarlandı"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.threat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.threat;
+          const current = active[id];
+          state.manualThreats[id] = !current;
+          renderAll();
+        });
+      });
+    }
+
+    function renderRoleFilters() {
+      const container = document.getElementById('roleFilters');
+      container.innerHTML = ROLES.map(role => {
+        const isAct = state.roleFilter === role;
+        return `
+          <button type="button" data-role="${role}"
+            class="role-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-all ${
+              isAct
+                ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+            }">
+            ${role}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.role-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.roleFilter = btn.dataset.role;
+          renderRoleFilters();
+          renderEnemyGrid();
+        });
+      });
+    }
+
+    function renderSelectedEnemiesBar() {
+      const bar = document.getElementById('selectedEnemiesBar');
+      const countText = document.getElementById('enemyCountText');
+      const limitHint = document.getElementById('enemyLimitHint');
+
+      countText.textContent = `${state.selectedEnemies.length}/5`;
+      limitHint.textContent = state.selectedEnemies.length >= 5 ? 'Maksimum 5 rakip seçildi' : `${5 - state.selectedEnemies.length} slot boş`;
+      limitHint.className = state.selectedEnemies.length >= 5 ? 'text-[11px] text-amber-400 font-semibold' : 'text-[11px] text-cyan-400 font-medium';
+
+      if (state.selectedEnemies.length === 0) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = state.selectedEnemies.map(name => `
+        <button type="button" data-remove="${name}"
+          class="remove-enemy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-xs font-semibold text-cyan-200 hover:bg-rose-500/20 hover:border-rose-500/50 hover:text-rose-200 transition-colors">
+          <span>${name}</span>
+          <span class="text-[10px] opacity-80">✕</span>
+        </button>
+      `).join('');
+
+      bar.querySelectorAll('.remove-enemy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.remove;
+          state.selectedEnemies = state.selectedEnemies.filter(n => n !== name);
+          renderAll();
+        });
+      });
+    }
+
+    function renderEnemyGrid() {
+      const grid = document.getElementById('enemyGrid');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = ENEMIES.filter(e => {
+        const matchRole = state.roleFilter === 'Tümü' || e.role === state.roleFilter;
+        const matchSearch = !q || e.name.toLowerCase().includes(q) || e.role.toLowerCase().includes(q);
+        return matchRole && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-500">Aramana uygun kahraman bulunamadı.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(e => {
+        const isSel = state.selectedEnemies.includes(e.name);
+        const tagIcons = e.tags.map(tid => {
+          const th = THREATS.find(x => x.id === tid);
+          return th ? th.icon : '';
+        }).join('');
+
+        return `
+          <button type="button" data-enemy="${e.name}"
+            class="enemy-btn text-left px-2.5 py-2 rounded-xl border transition-all active:scale-95 ${
+              isSel
+                ? 'bg-cyan-500/20 border-cyan-400 text-white'
+                : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold truncate">${e.name}</span>
+              <span class="text-[11px] shrink-0">${tagIcons}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5 truncate">${e.role}</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.enemy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.enemy;
+          if (state.selectedEnemies.includes(name)) {
+            state.selectedEnemies = state.selectedEnemies.filter(n => n !== name);
+          } else {
+            if (state.selectedEnemies.length >= 5) {
+              showToast('En fazla 5 rakip kahraman seçebilirsin.');
+              return;
+            }
+            state.selectedEnemies.push(name);
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function getCategoryStyle(cat) {
+      switch (cat) {
+        case 'Counter': return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+        case 'Delme': return 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40';
+        case 'Hayatta Kalma': return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+        case 'Orman': return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+        case 'Çizme': return 'bg-slate-700/60 text-slate-200 border-slate-600';
+        default: return 'bg-purple-500/15 text-purple-200 border-purple-500/30';
+      }
+    }
+
+    function renderBuildOutput() {
+      const hero = MY_HEROES[state.myHero];
+      const { active } = getActiveThreats();
+      const result = calculateBuild(state.myHero, active);
+
+      // Başlıklar
+      document.getElementById('activeHeroRoleBadge').textContent = hero.role.toUpperCase();
+      document.getElementById('activeHeroTitle').textContent = `${hero.name} Eşya Dizilimi`;
+
+      const counterCount = result.items.filter(i => i.isCounter).length + (result.spell.isCounter ? 1 : 0);
+      const statusBadge = document.getElementById('counterStatusBadge');
+      if (counterCount > 0) {
+        statusBadge.textContent = `⚡ ${counterCount} Counter Uyarlaması Aktif`;
+        statusBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        statusBadge.textContent = 'Standart Optimum Build';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+      }
+
+      // Sihirdar Büyüsü
+      const spellCard = document.getElementById('spellCard');
+      spellCard.innerHTML = `
+        <div class="w-10 h-10 rounded-xl ${result.spell.isCounter ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'} border flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Sihirdar Büyüsü</span>
+            ${result.spell.isCounter ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-amber-400 text-slate-950">COUNTER</span>' : ''}
+          </div>
+          <div class="text-sm font-extrabold text-white">${result.spell.name}</div>
+          <p class="text-[11px] text-slate-400 leading-snug max-w-xs">${result.spell.desc}</p>
+          ${result.spell.alt ? `<p class="text-[11px] text-cyan-300 mt-1 leading-snug max-w-xs">${result.spell.alt}</p>` : ''}
+        </div>
+      `;
+
+      // 6 Eşyalı Build Kartları
+      const buildGrid = document.getElementById('buildGrid');
+      buildGrid.innerHTML = result.items.map((item, idx) => `
+        <div class="animate-fade p-3.5 rounded-xl border transition-all ${
+          item.isCounter
+            ? 'bg-gradient-to-br from-amber-500/10 via-slate-900 to-slate-900 border-amber-400/70 shadow-lg shadow-amber-500/10'
+            : 'bg-slate-900/80 border-slate-800'
+        }">
+          <div class="flex items-start justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${
+                item.isCounter ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200 border border-slate-700'
+              }">${idx + 1}</span>
+              <h4 class="font-bold text-sm sm:text-base text-white truncate">${item.name}</h4>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${getCategoryStyle(item.cat)}">
+              ${item.cat}
+            </span>
+          </div>
+          ${item.isCounter ? `
+            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-400/15 text-amber-300 text-[10px] font-extrabold tracking-wide mb-1.5">
+              ⚡ COUNTER DEĞİŞİMİ
+            </div>
+          ` : ''}
+          <p class="text-xs text-slate-300 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+
+      // Geç Oyun Notu
+      document.getElementById('lateGameBox').innerHTML = `
+        <div class="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-0.5">Geç Oyun (Late Game) Notu</div>
+          <p class="text-xs text-slate-300 leading-relaxed">${hero.lateGame}</p>
+        </div>
+      `;
+
+      // Arkana Sayfası
+      const sharedBadge = document.getElementById('sharedArcanaBadge');
+      if (hero.sharedMagicArcana) {
+        sharedBadge.classList.remove('hidden');
+      } else {
+        sharedBadge.classList.add('hidden');
+      }
+
+      const redArcana = (result.arcanaOverride && result.arcanaOverride.red) ? result.arcanaOverride.red : hero.baseArcana.red;
+      const arcanaNoteText = (result.arcanaOverride && result.arcanaOverride.note) ? result.arcanaOverride.note : hero.baseArcana.note;
+
+      document.getElementById('arcanaGrid').innerHTML = `
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400 mb-0.5">Kırmızı (10)</div>
+          <div class="text-sm font-extrabold text-white">${redArcana.name}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${redArcana.stat}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-0.5">Yeşil (10)</div>
+          <div class="text-sm font-extrabold text-white">${hero.baseArcana.green.name}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${hero.baseArcana.green.stat}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-0.5">Mavi (10)</div>
+          <div class="text-sm font-extrabold text-white">${hero.baseArcana.blue.name}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${hero.baseArcana.blue.stat}</div>
+        </div>
+      `;
+      document.getElementById('arcanaNote').textContent = arcanaNoteText;
+
+      // Taktikler
+      document.getElementById('tacticsList').innerHTML = result.tactics.map(tip => `
+        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-2 shrink-0"></span>
+          <span class="text-xs sm:text-sm text-slate-200 leading-relaxed">${tip}</span>
+        </li>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderMyHeroes();
+      renderThreats();
+      renderSelectedEnemiesBar();
+      renderEnemyGrid();
+      renderBuildOutput();
+    }
+
+    // ==========================================
+    // 5. OLAY DİNLEYİCİLER (EVENT LISTENERS)
+    // ==========================================
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.selectedEnemies = [];
+      state.manualThreats = {};
+      state.searchQuery = '';
+      state.roleFilter = 'Tümü';
+      document.getElementById('enemySearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderRoleFilters();
+      renderAll();
+      showToast('Yeni maç için tüm seçimler sıfırlandı.');
+    });
+
+    document.getElementById('clearThreatsBtn').addEventListener('click', () => {
+      state.manualThreats = {};
+      THREATS.forEach(t => state.manualThreats[t.id] = false);
+      renderAll();
+      showToast('Tehdit etiketleri temizlendi.');
+    });
+
+    const searchInput = document.getElementById('enemySearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+      renderEnemyGrid();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderEnemyGrid();
+    });
+
+    document.getElementById('scrollToBuildBtn').addEventListener('click', () => {
+      document.getElementById('buildSection').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // İlk yükleme
+    renderRoleFilters();
+    renderAll();
+  </script>
+</body>
+</html>
